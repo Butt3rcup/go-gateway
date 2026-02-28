@@ -1,0 +1,42 @@
+# 网关配置文件
+# 使用YAML格式，支持热更新
+
+# 网关监听端口
+port: "8080"
+
+# 上游服务列表
+services:
+  # 用户服务
+  - name: user-service
+    prefix: /api/user              # 路由前缀
+    nodes:                         # 后端节点列表
+      - "127.0.0.1:8081"
+      - "127.0.0.1:8082"
+    lb_strategy: round_robin       # 负载均衡策略: round_robin / random / weighted
+    rate_limit: 100                # QPS限流，0表示不限流
+    auth_required: true            # 是否需要鉴权
+    health_check: true             # 是否启用健康检查
+    circuit_break: true            # 是否启用熔断器
+
+  # 订单服务
+  - name: order-service
+    prefix: /api/order
+    nodes:
+      - "127.0.0.1:9081"
+      - "127.0.0.1:9082"
+    lb_strategy: random
+    rate_limit: 200
+    auth_required: true
+    health_check: true
+    circuit_break: true
+
+  # 商品服务
+  - name: product-service
+    prefix: /api/product
+    nodes:
+      - "127.0.0.1:7081"
+    lb_strategy: round_robin
+    rate_limit: 0                  # 不限流
+    auth_required: false           # 不需要鉴权（公开接口）
+    health_check: true
+    circuit_break: false
